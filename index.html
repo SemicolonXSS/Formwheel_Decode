@@ -88,6 +88,7 @@
   <p class="label" style="margin-top:16px">입력</p>
 
   <textarea
+    aria-label="변환할 내용"
     id="input"
     placeholder="변환할 내용을 입력하세요..."
   ></textarea>
@@ -99,7 +100,7 @@
     <button class="secondary" onclick="clearAll()">초기화</button>
   </div>
 
-  <div id="status" class="status"></div>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
 
 </section>
 
@@ -110,6 +111,7 @@
   <p class="label">결과</p>
 
   <textarea
+    aria-label="변환 결과"
     id="output"
     readonly
     placeholder="변환 결과가 여기에 표시됩니다."
@@ -175,6 +177,7 @@
 
     <input
       id="decimalInput"
+      aria-label="10진수 정수"
       type="text"
       placeholder="10진수 입력 예: 255"
     >
@@ -183,7 +186,7 @@
 
   </div>
 
-  <div id="numberResult" class="number-grid">
+  <div id="numberResult" class="number-grid" aria-live="polite">
 
     <div class="num">
       <b>2진수</b>
