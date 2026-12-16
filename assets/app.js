@@ -122,7 +122,7 @@ function utf8Encode(s){
 
 function utf8Decode(bytes){
 
-  return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes);
 
 }
 
@@ -598,7 +598,7 @@ function unicodeEncode(s){
 function unicodeDecode(s){
  const valid=/\\u(?:\{[0-9a-fA-F]{1,6}\}|[0-9a-fA-F]{4})/g;
  if(/\\u/.test(s.replace(valid,'')))throw Error('Unicode Escape 형식이 잘못되었습니다.');
- const decoded=s.replace(/\\u\{([0-9a-fA-F]{1,6})\}/g,(_,h)=>{const n=parseInt(h,16);if(n>0x10ffff)throw Error("Unicode 범위를 벗어났습니다.");return String.fromCodePoint(n);}).replace(/\\u([0-9a-fA-F]{4})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));
+ const decoded=s.replace(valid,match=>{const n=parseInt(match.startsWith("\\u{")?match.slice(3,-1):match.slice(2),16);if(n>0x10ffff)throw Error("Unicode 범위를 벗어났습니다.");return String.fromCodePoint(n);});
  for(const char of decoded){const cp=char.codePointAt(0);if(cp>=0xd800&&cp<=0xdfff)throw Error('완성되지 않은 서로게이트 문자입니다.');}return decoded;
 }
 
@@ -1195,6 +1195,12 @@ function detect(showStatus=false){
 
 
   /* 정렬 */
+
+  const validators={unicode:unicodeDecode,binary:binaryDecode,hex:hexDecode,octal:octalDecode,decimal:decimalDecode,ascii:asciiDecode};
+  for(let i=found.length-1;i>=0;i--){
+    const validate=validators[found[i].method];
+    if(validate){try{validate(text);}catch(e){found.splice(i,1);}}
+  }
 
   found.sort(
     (a,b)=>b.confidence-a.confidence
