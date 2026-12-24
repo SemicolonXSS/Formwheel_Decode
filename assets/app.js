@@ -1140,8 +1140,7 @@ function detect(showStatus=false){
   /* Octal */
 
   if(
-    /^[0-7]+(?:\s+[0-7]+)*$/.test(text) &&
-    text.includes(" ")
+    /^[0-7]+(?:\s+[0-7]+)+$/.test(text)
   ){
 
     add(
