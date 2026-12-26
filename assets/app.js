@@ -78,7 +78,7 @@ unicode:[
 
 morse:[
 "Morse Code",
-"문자를 점과 선으로 이루어진 모스 부호로 변환합니다."
+"영문·숫자·지원 문장부호를 국제 모스 부호로 변환합니다. 글자는 공백, 단어는 /로 구분합니다."
 ]
 
 };
@@ -617,7 +617,11 @@ Y:"-.--",Z:"--..",
 
 0:"-----",1:".----",2:"..---",3:"...--",
 4:"....-",5:".....",6:"-....",7:"--...",
-8:"---..",9:"----."
+8:"---..",9:"----.",
+// ITU-R M.1677-1, written letters and punctuation (ASCII equivalents).
+"É":"..-..",".":".-.-.-",",":"--..--",":":"---...","?":"..--..",
+"'":".----.","-":"-....-","/":"-..-.","(":"-.--.",")":"-.--.-",
+'"':".-..-.","=":"-...-","+":".-.-.","@":".--.-."
 };
 
 const reverseMorse=
@@ -627,35 +631,22 @@ Object.fromEntries(
 );
 
 function morseEncode(s){
-
-  return [...s.toUpperCase()]
-    .map(c=>{
-
-      if(c===" ") return "/";
-
-      return morseMap[c]||c;
-
-    })
-    .join(" ");
-
+  return [...s].map(c=>{
+    if(/\s/u.test(c))return "/";
+    const normalized=({"’":"'","“":'"',"”":'"',"–":"-","−":"-"})[c]||c.toUpperCase();
+    if(!Object.hasOwn(morseMap,normalized))throw Error("지원하지 않는 모스 문자입니다: "+c);
+    return morseMap[normalized];
+  }).join(" ");
 }
-
 function morseDecode(s){
-
-  if(!s.trim())return "";
-  return s.trim()
-    .split(/\s+/)
-    .map(x=>{
-
-      if(x==="/") return " ";
-
-      return reverseMorse[x]||x;
-
-    })
-    .join("");
-
+  // A raw slash is a word boundary; the written slash itself is -..-.
+  // Accept word separators with or without surrounding whitespace.
+  return s.split(/(\s+|\/)/u).filter(token=>token&&!/^\s+$/u.test(token)).map(token=>{
+    if(token==="/")return " ";
+    if(!Object.hasOwn(reverseMorse,token))throw Error("올바르지 않은 모스 부호입니다: "+token.slice(0,24));
+    return reverseMorse[token];
+  }).join("");
 }
-
 
 /* =========================
    메인 변환
@@ -1195,7 +1186,7 @@ function detect(showStatus=false){
 
   /* 정렬 */
 
-  const validators={unicode:unicodeDecode,binary:binaryDecode,hex:hexDecode,octal:octalDecode,decimal:decimalDecode,ascii:asciiDecode};
+  const validators={unicode:unicodeDecode,binary:binaryDecode,hex:hexDecode,octal:octalDecode,decimal:decimalDecode,ascii:asciiDecode,morse:morseDecode};
   for(let i=found.length-1;i>=0;i--){
     const validate=validators[found[i].method];
     if(validate){try{validate(text);}catch(e){found.splice(i,1);}}
