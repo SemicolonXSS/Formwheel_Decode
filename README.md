@@ -32,3 +32,16 @@ node tests/regression.test.cjs
 닉네임·답안·점수·채팅 등이 서버에 저장될 수 있습니다. 새 보안 스키마와 서버 코드는 [Formwheel/firebase-security](https://github.com/SemicolonXSS/Formwheel/tree/main/firebase-security)에 준비했습니다. 현재 운영 적용 및 기존 경로 전환이 완료되었다고 가정하지 마세요. 계정/제공자 설정, 서버 보안 검증이 필요한 항목은 Check에서 별도로 남겨둡니다.
 
 화면 마크업은 `index.html`, 앱별 스타일과 실행 코드는 `assets/`에 분리했습니다. 공통 UI는 Formwheel 저장소의 `shared/`를 사용합니다.
+
+## 2026-12-27 모스 변환 검증
+
+영문(A–Z), É, 숫자, ITU-R M.1677-1의 지원 문장부호를 사용합니다. 대소문자는 대문자로 복원하며 탭·줄바꿈은 공백으로 변환됩니다. 점/선 토큰은 공백으로 구분하고, 단어 구분에는 `/`를 사용합니다. 실제 슬래시 문자는 `-..-.`입니다. 지원하지 않는 문자나 잘못된 부호는 원래 입력을 유지하고 오류로 표시하며, 자동 감지 후보에서도 제거합니다. 전문 통신 절차용 신호는 지원하지 않습니다.
+
+참고: [ITU-R M.1677-1 International Morse code](https://www.itu.int/rec/R-REC-M.1677-1-200910-I).
+
+추가 격리 회귀 검증:
+```sh
+node --test tests/morse-validation.test.cjs
+node tests/morse-validation.browser.cjs
+```
+브라우저 검사는 Playwright Chromium 설치가 필요합니다. 실제 입력창, 변환/자동 인식 및 Tool 통합 iframe 화면을 로컬 fixture에서 검사하며 Firebase 및 외부 요청은 차단합니다.
